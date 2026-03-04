@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encuesta de Satisfacción – Servicios TI</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F3EF;
+    --card: #FFFFFF;
+    --ink: #1A1A1A;
+    --ink-light: #6B6B6B;
+    --accent: #1A4FBF;
+    --accent-light: #EBF0FF;
+    --accent-mid: #3B6AE8;
+    --border: #E2DDD6;
+    --radius: 12px;
+    --shadow: 0 2px 20px rgba(0,0,0,0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+  }
+
+  .header {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 48px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  .header-badge .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 5vw, 42px);
+    line-height: 1.15;
+    margin-bottom: 16px;
+  }
+
+  h1 em { font-style: italic; color: var(--accent); }
+
+  .header p {
+    font-size: 16px;
+    color: var(--ink-light);
+    line-height: 1.7;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .progress-wrap {
+    max-width: 680px;
+    margin: 0 auto 28px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--ink-light);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .progress-bar { height: 4px; background: var(--border); border-radius: 100px; overflow: hidden; }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 100px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .step { display: none; max-width: 680px; margin: 0 auto; animation: fadeUp 0.4s ease both; }
+  .step.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 36px 40px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 520px) { .card { padding: 24px 20px; } }
+
+  .step-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(18px, 3vw, 24px);
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+
+  .card .sub {
+    font-size: 14px;
+    color: var(--ink-light);
+    line-height: 1.6;
+    margin-bottom: 28px;
+  }
+
+  label.field-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 8px;
+    margin-top: 20px;
+  }
+
+  label.field-label:first-of-type { margin-top: 0; }
+
+  input[type="text"], input[type="email"], select, textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    background: #FAFAF8;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    -webkit-appearance: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(26,79,191,0.1);
+    background: #fff;
+  }
+
+  textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+  select { cursor: pointer; }
+
+  .rating-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rating-group input { display: none; }
+
+  .rating-group label {
+    width: 52px; height: 52px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: #FAFAF8;
+    margin-top: 0;
+  }
+
+  .rating-group input:checked + label,
+  .rating-group label:hover {
+    background: var(--accent-light);
+    border-color: var(--accent);
+    transform: scale(1.08);
+  }
+
+  .nps-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nps-group input { display: none; }
+
+  .nps-group label {
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+    background: #FAFAF8; margin-top: 0; color: var(--ink);
+  }
+
+  .nps-group input:checked + label { background: var(--accent); border-color: var(--accent); color: white; }
+  .nps-group label:hover { background: var(--accent-light); border-color: var(--accent); }
+
+  .nps-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-light); margin-top: 8px; }
+
+  .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  @media (max-width: 480px) { .check-grid { grid-template-columns: 1fr; } }
+
+  .check-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px; cursor: pointer; transition: all 0.15s; background: #FAFAF8;
+  }
+
+  .check-item:hover { border-color: var(--accent); background: var(--accent-light); }
+  .check-item:has(input:checked) { border-color: var(--accent); background: var(--accent-light); }
+  .check-item input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; accent-color: var(--accent); flex-shrink: 0; }
+  .check-item:has(input:checked) .check-label { color: var(--accent); font-weight: 600; }
+  .check-label { font-size: 14px; line-height: 1.3; }
+
+  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+  .btn-row { display: flex; gap: 12px; justify-content: flex-end; margin-top: 8px; }
+
+  .btn {
+    padding: 13px 28px; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.2s;
+  }
+
+  .btn-secondary { background: transparent; color: var(--ink-light); border: 1.5px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--ink-light); color: var(--ink); }
+
+  .btn-primary { background: var(--accent); color: white; box-shadow: 0 4px 14px rgba(26,79,191,0.25); }
+  .btn-primary:hover { background: var(--accent-mid); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(26,79,191,0.3); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { background: #9AAFDF; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  #success { display: none; max-width: 680px; margin: 0 auto; text-align: center; animation: fadeUp 0.5s ease both; }
+  #success .success-icon {
+    width: 72px; height: 72px; background: #E8F5EE; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; margin: 0 auto 24px;
+  }
+  #success h2 { font-family: 'DM Serif Display', serif; font-size: 28px; margin-bottom: 12px; }
+  #success p { color: var(--ink-light); font-size: 16px; line-height: 1.7; }
+
+  .error-msg {
+    background: #FFF3F3; border: 1.5px solid #FFAAAA;
+    border-radius: 8px; padding: 12px 16px;
+    font-size: 14px; color: #B00020; margin-top: 12px; display: none;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .req { color: var(--accent); }
+  .opt { font-size: 11px; color: var(--ink-light); font-weight: 400; }
+
+  .radio-group { display: flex; flex-direction: column; gap: 10px; }
+
+  .radio-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px; border: 1.5px solid var(--border);
+    border-radius: 8px; cursor: pointer; transition: all 0.15s; background: #FAFAF8;
+  }
+
+  .radio-item:hover { border-color: var(--accent); background: var(--accent-light); }
+  .radio-item:has(input:checked) { border-color: var(--accent); background: var(--accent-light); }
+  .radio-item input[type="radio"] { accent-color: var(--accent); width: 17px; height: 17px; flex-shrink: 0; }
+
+  /* Sending spinner */
+  .spinner {
+    display: inline-block; width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: white; border-radius: 50%;
+    animation: spin 0.7s linear infinite; margin-right: 8px; vertical-align: middle;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- ⚠️ REEMPLAZA ESTA URL CON LA DE TU WEB APP PUBLICADA EN APPS SCRIPT -->
+<script>
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbziZojn6r5tkGh2CMc-gTo-36dg_lTwqs-1E6nCveyRmwy-zxgYxNzDOH3tEwcerp4Z/exec";
+</script>
+
+<div class="header">
+  <div class="header-badge"><span class="dot"></span> Tus opiniones importan</div>
+  <h1>Cuéntanos cómo lo<br>estamos <em>haciendo</em></h1>
+  <p>Esta encuesta toma menos de 5 minutos y nos ayuda a mejorar nuestros servicios y conocer qué necesitas hoy y en el futuro.</p>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-info">
+    <span id="step-label">Paso 1 de 4</span>
+    <span id="step-pct">25%</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill" style="width:25%"></div>
+  </div>
+</div>
+
+<!-- PASO 1 -->
+<div class="step active" id="step-1">
+  <div class="card">
+    <div class="step-label">Identificación</div>
+    <h2>Antes de comenzar</h2>
+    <p class="sub">Cuéntanos quién eres para poder contextualizar mejor tu respuesta.</p>
+
+    <label class="field-label">Nombre completo <span class="req">*</span></label>
+    <input type="text" id="nombre" placeholder="Ej: María González">
+
+    <label class="field-label">Empresa / Organización <span class="req">*</span></label>
+    <input type="text" id="empresa" placeholder="Ej: Consultora XYZ Ltda.">
+
+    <label class="field-label">Correo electrónico <span class="opt">(opcional)</span></label>
+    <input type="email" id="email" placeholder="correo@empresa.cl">
+
+    <label class="field-label">Rubro de tu empresa <span class="req">*</span></label>
+    <select id="rubro">
+      <option value="">Selecciona una opción...</option>
+      <option>Comercio / Retail</option>
+      <option>Salud / Clínica / Dental</option>
+      <option>Educación</option>
+      <option>Construcción / Inmobiliaria</option>
+      <option>Gastronomía / Hotelería</option>
+      <option>Servicios profesionales (legal, contable, etc.)</option>
+      <option>Transporte / Logística</option>
+      <option>Industria / Manufactura</option>
+      <option>ONG / Fundación</option>
+      <option>Otro</option>
+    </select>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="goTo(2)">Continuar →</button>
+  </div>
+</div>
+
+<!-- PASO 2 -->
+<div class="step" id="step-2">
+  <div class="card">
+    <div class="step-label">Satisfacción actual</div>
+    <h2>¿Cómo valorás nuestro trabajo?</h2>
+    <p class="sub">Dinos qué tan conforme estás con los servicios que ya recibís de nuestra parte.</p>
+
+    <label class="field-label">Satisfacción general con nuestros servicios <span class="req">*</span></label>
+    <div class="rating-group">
+      <input type="radio" name="rating-general" id="r1" value="1"><label for="r1">😞</label>
+      <input type="radio" name="rating-general" id="r2" value="2"><label for="r2">😐</label>
+      <input type="radio" name="rating-general" id="r3" value="3"><label for="r3">🙂</label>
+      <input type="radio" name="rating-general" id="r4" value="4"><label for="r4">😊</label>
+      <input type="radio" name="rating-general" id="r5" value="5"><label for="r5">🤩</label>
+    </div>
+
+    <div class="divider"></div>
+
+    <label class="field-label">¿Qué tan rápido respondemos ante problemas? <span class="req">*</span></label>
+    <div class="radio-group">
+      <label class="radio-item"><input type="radio" name="rapidez" value="Muy rápido"><span>⚡ Muy rápido – responden casi de inmediato</span></label>
+      <label class="radio-item"><input type="radio" name="rapidez" value="Aceptable"><span>👍 Aceptable – un poco de espera pero bien</span></label>
+      <label class="radio-item"><input type="radio" name="rapidez" value="Lento"><span>🐢 Lento – quisiera respuestas más rápidas</span></label>
+      <label class="radio-item"><input type="radio" name="rapidez" value="No he tenido urgencias"><span>💬 No he tenido situaciones urgentes todavía</span></label>
+    </div>
+
+    <div class="divider"></div>
+
+    <label class="field-label">¿Sientes que entienden bien tu negocio y sus necesidades? <span class="req">*</span></label>
+    <div class="radio-group">
+      <label class="radio-item"><input type="radio" name="comprension" value="Muy bien"><span>✅ Sí, muy bien</span></label>
+      <label class="radio-item"><input type="radio" name="comprension" value="Más o menos"><span>🔄 Más o menos, a veces hay que explicar mucho</span></label>
+      <label class="radio-item"><input type="radio" name="comprension" value="No mucho"><span>❌ No mucho, falta conocer mejor mi negocio</span></label>
+    </div>
+
+    <div class="divider"></div>
+
+    <label class="field-label">¿Hay algo de lo que hacemos actualmente que mejorarías? <span class="opt">(opcional)</span></label>
+    <textarea id="mejora-actual" placeholder="Por ejemplo: quisiera recibir informes periódicos, o que me avisen cuando hay actualizaciones pendientes…"></textarea>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goTo(1)">← Atrás</button>
+    <button class="btn btn-primary" onclick="goTo(3)">Continuar →</button>
+  </div>
+</div>
+
+<!-- PASO 3 -->
+<div class="step" id="step-3">
+  <div class="card">
+    <div class="step-label">Necesidades futuras</div>
+    <h2>¿Qué más podríamos hacer por ti?</h2>
+    <p class="sub">Marca todos los servicios que te interesaría recibir o profundizar. No te comprometes a nada.</p>
+
+    <label class="field-label">Servicios que ya tienes con nosotros y quisieras potenciar</label>
+    <div class="check-grid">
+      <label class="check-item"><input type="checkbox" name="potenciar" value="Google Workspace"><span class="check-label">📧 Google Workspace</span></label>
+      <label class="check-item"><input type="checkbox" name="potenciar" value="Servidores Windows"><span class="check-label">🖥️ Servidores Windows</span></label>
+      <label class="check-item"><input type="checkbox" name="potenciar" value="TrueNAS"><span class="check-label">💾 TrueNAS / Almacenamiento</span></label>
+      <label class="check-item"><input type="checkbox" name="potenciar" value="Redes WAN/LAN"><span class="check-label">🌐 Redes WAN / LAN</span></label>
+      <label class="check-item"><input type="checkbox" name="potenciar" value="Soporte a usuarios"><span class="check-label">🙋 Soporte a usuarios</span></label>
+      <label class="check-item"><input type="checkbox" name="potenciar" value="Licenciamiento"><span class="check-label">📋 Licenciamiento de software</span></label>
+    </div>
+
+    <div class="divider"></div>
+
+    <label class="field-label">Servicios nuevos que te gustaría incorporar</label>
+    <div class="check-grid">
+      <label class="check-item"><input type="checkbox" name="nuevos" value="Backup en la nube"><span class="check-label">☁️ Backup en la nube</span></label>
+      <label class="check-item"><input type="checkbox" name="nuevos" value="Ciberseguridad"><span class="check-label">🔐 Ciberseguridad básica</span></label>
+      <label class="check-item"><input type="checkbox" name="nuevos" value="Monitoreo preventivo"><span class="check-label">📊 Monitoreo preventivo 24/7</span></label>
+      <label class="check-item"><input type="checkbox" name="nuevos" value="VPN empresarial"><span class="check-label">🔒 VPN empresarial</span></label>
+      <label class="check-item"><input type="checkbox" name="nuevos" value="Videovigilancia IP"><span class="check-label">📷 Videovigilancia IP / CCTV</span></label>
+      <label class="check-item"><input type="checkbox" name="nuevos" value="Telefonía VoIP"><span class="check-label">📞 Telefonía IP / VoIP</span></label>
+      <label class="check-item"><input type="checkbox" name="nuevos" value="Capacitación usuarios"><span class="check-label">🎓 Capacitación a empleados</span></label>
+      <label class="check-item"><input type="checkbox" name="nuevos" value="Correo profesional nuevo"><span class="check-label">✉️ Correo profesional nuevo</span></label>
+      <label class="check-item"><input type="checkbox" name="nuevos" value="Firewall dedicado"><span class="check-label">🛡️ Firewall dedicado</span></label>
+      <label class="check-item"><input type="checkbox" name="nuevos" value="Gestión de contraseñas"><span class="check-label">🗝️ Gestión de contraseñas</span></label>
+    </div>
+
+    <div class="divider"></div>
+
+    <label class="field-label">¿Hay algo tecnológico que te preocupe o quieras resolver pronto? <span class="opt">(opcional)</span></label>
+    <textarea id="preocupacion" placeholder="Ej: tenemos mucha información en un solo computador, nos preocupa perderla…"></textarea>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goTo(2)">← Atrás</button>
+    <button class="btn btn-primary" onclick="goTo(4)">Continuar →</button>
+  </div>
+</div>
+
+<!-- PASO 4 -->
+<div class="step" id="step-4">
+  <div class="card">
+    <div class="step-label">Para cerrar</div>
+    <h2>Últimas preguntas</h2>
+    <p class="sub">Casi listo. Esto nos ayuda a priorizar y mejorar nuestra propuesta de valor.</p>
+
+    <label class="field-label">¿Qué tan probable es que nos recomiendes a otra empresa? <span class="req">*</span></label>
+    <div class="nps-group">
+      <input type="radio" name="nps" id="n0" value="0"><label for="n0">0</label>
+      <input type="radio" name="nps" id="n1" value="1"><label for="n1">1</label>
+      <input type="radio" name="nps" id="n2" value="2"><label for="n2">2</label>
+      <input type="radio" name="nps" id="n3" value="3"><label for="n3">3</label>
+      <input type="radio" name="nps" id="n4" value="4"><label for="n4">4</label>
+      <input type="radio" name="nps" id="n5" value="5"><label for="n5">5</label>
+      <input type="radio" name="nps" id="n6" value="6"><label for="n6">6</label>
+      <input type="radio" name="nps" id="n7" value="7"><label for="n7">7</label>
+      <input type="radio" name="nps" id="n8" value="8"><label for="n8">8</label>
+      <input type="radio" name="nps" id="n9" value="9"><label for="n9">9</label>
+      <input type="radio" name="nps" id="n10" value="10"><label for="n10">10</label>
+    </div>
+    <div class="nps-labels"><span>Nada probable</span><span>Muy probable</span></div>
+
+    <div class="divider"></div>
+
+    <label class="field-label">¿Cómo prefieres que nos comuniquemos contigo? <span class="req">*</span></label>
+    <div class="radio-group">
+      <label class="radio-item"><input type="radio" name="comunicacion" value="WhatsApp"><span>💬 WhatsApp</span></label>
+      <label class="radio-item"><input type="radio" name="comunicacion" value="Correo electrónico"><span>📧 Correo electrónico</span></label>
+      <label class="radio-item"><input type="radio" name="comunicacion" value="Llamada telefónica"><span>📱 Llamada telefónica</span></label>
+      <label class="radio-item"><input type="radio" name="comunicacion" value="Reunión presencial"><span>🤝 Reunión presencial</span></label>
+    </div>
+
+    <div class="divider"></div>
+
+    <label class="field-label">¿Quisiera que te contactemos para hablar sobre nuevos servicios? <span class="req">*</span></label>
+    <div class="radio-group">
+      <label class="radio-item"><input type="radio" name="contactar" value="Sí, con gusto"><span>✅ Sí, pueden contactarme</span></label>
+      <label class="radio-item"><input type="radio" name="contactar" value="Solo si hay algo relevante"><span>🔔 Solo si hay algo muy relevante para mi negocio</span></label>
+      <label class="radio-item"><input type="radio" name="contactar" value="No por ahora"><span>❌ Prefiero no, por ahora estoy conforme</span></label>
+    </div>
+
+    <div class="divider"></div>
+
+    <label class="field-label">¿Algo más que quieras decirnos? <span class="opt">(opcional)</span></label>
+    <textarea id="comentario-final" placeholder="Cualquier comentario, sugerencia o cosa que se te venga a la mente…" style="min-height:80px"></textarea>
+
+    <div class="error-msg" id="error-msg">
+      ⚠️ Hubo un problema al enviar tus respuestas. Por favor intenta nuevamente o contáctanos directamente.
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goTo(3)">← Atrás</button>
+    <button class="btn btn-primary" id="btn-submit" onclick="submitForm()">Enviar encuesta ✓</button>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div id="success">
+  <div class="card" style="padding: 56px 40px;">
+    <div class="success-icon">✅</div>
+    <h2>¡Muchas gracias!</h2>
+    <p>Recibimos tus respuestas correctamente.<br>Tu opinión es muy valiosa para nosotros y nos ayudará a ofrecerte un mejor servicio.<br><br>Nos pondremos en contacto contigo pronto.</p>
+  </div>
+</div>
+
+<script>
+let currentStep = 1;
+const totalSteps = 4;
+
+function updateProgress(step) {
+  const pct = Math.round((step / totalSteps) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('step-label').textContent = `Paso ${step} de ${totalSteps}`;
+  document.getElementById('step-pct').textContent = pct + '%';
+}
+
+function validate(step) {
+  if (step === 1) {
+    if (!document.getElementById('nombre').value.trim()) { alert('Por favor ingresa tu nombre.'); return false; }
+    if (!document.getElementById('empresa').value.trim()) { alert('Por favor ingresa el nombre de tu empresa.'); return false; }
+    if (!document.getElementById('rubro').value) { alert('Por favor selecciona el rubro de tu empresa.'); return false; }
+  }
+  if (step === 2) {
+    if (!document.querySelector('input[name="rating-general"]:checked')) { alert('Por favor indica tu satisfacción general.'); return false; }
+    if (!document.querySelector('input[name="rapidez"]:checked')) { alert('Por favor responde sobre la rapidez de respuesta.'); return false; }
+    if (!document.querySelector('input[name="comprension"]:checked')) { alert('Por favor responde si entendemos tu negocio.'); return false; }
+  }
+  if (step === 4) {
+    if (!document.querySelector('input[name="nps"]:checked')) { alert('Por favor indica qué tan probable es que nos recomiendes.'); return false; }
+    if (!document.querySelector('input[name="comunicacion"]:checked')) { alert('Por favor selecciona tu canal de comunicación preferido.'); return false; }
+    if (!document.querySelector('input[name="contactar"]:checked')) { alert('Por favor indica si podemos contactarte.'); return false; }
+  }
+  return true;
+}
+
+function goTo(step) {
+  if (step > currentStep && !validate(currentStep)) return;
+  document.getElementById(`step-${currentStep}`).classList.remove('active');
+  currentStep = step;
+  document.getElementById(`step-${currentStep}`).classList.add('active');
+  updateProgress(step);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function submitForm() {
+  if (!validate(4)) return;
+
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Enviando...';
+  document.getElementById('error-msg').style.display = 'none';
+
+  const data = {
+    fecha: new Date().toLocaleString('es-CL'),
+    nombre: document.getElementById('nombre').value.trim(),
+    empresa: document.getElementById('empresa').value.trim(),
+    email: document.getElementById('email').value.trim(),
+    rubro: document.getElementById('rubro').value,
+    satisfaccion: document.querySelector('input[name="rating-general"]:checked')?.value || '',
+    rapidez: document.querySelector('input[name="rapidez"]:checked')?.value || '',
+    comprension: document.querySelector('input[name="comprension"]:checked')?.value || '',
+    mejora_actual: document.getElementById('mejora-actual').value.trim(),
+    servicios_potenciar: [...document.querySelectorAll('input[name="potenciar"]:checked')].map(i => i.value),
+    servicios_nuevos: [...document.querySelectorAll('input[name="nuevos"]:checked')].map(i => i.value),
+    preocupacion: document.getElementById('preocupacion').value.trim(),
+    nps: document.querySelector('input[name="nps"]:checked')?.value || '',
+    comunicacion: document.querySelector('input[name="comunicacion"]:checked')?.value || '',
+    contactar: document.querySelector('input[name="contactar"]:checked')?.value || '',
+    comentario: document.getElementById('comentario-final').value.trim()
+  };
+
+  try {
+    // Google Apps Script requiere no-cors para evitar error de CORS
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    // Con no-cors no podemos leer la respuesta, pero si no lanzó error, asumimos éxito
+    showSuccess();
+
+  } catch (err) {
+    btn.disabled = false;
+    btn.innerHTML = 'Enviar encuesta ✓';
+    document.getElementById('error-msg').style.display = 'block';
+    console.error('Error al enviar:', err);
+  }
+}
+
+function showSuccess() {
+  document.getElementById(`step-${currentStep}`).classList.remove('active');
+  document.querySelector('.progress-wrap').style.display = 'none';
+  document.getElementById('success').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
